@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bachhar bachha party</title>
+    <style>
+        :root {
+            --primary-pink: #ff6b6b;
+            --soft-yellow: #feca57;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url("s.jpg");
+        }
+
+        /* Sprinkle Background */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Animated Text */
+        h1 {
+            font-size: 3rem;
+            color: var(--primary-pink);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Candle Styling */
+        .cake-container { margin: 20px 0; }
+        .candle {
+            width: 20px;
+            height: 60px;
+            background: #fff;
+            border-radius: 4px;
+            position: relative;
+            margin: 0 auto;
+        }
+        .flame {
+            width: 15px;
+            height: 25px;
+            background: orange;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -25px;
+            left: 2.5px;
+            animation: flicker 0.1s infinite alternate;
+            box-shadow: 0 0 10px orange;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* Media Elements */
+        .media-box {
+            display: flex;
+            gap: 15px;
+            margin: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        img, video {
+            width: 150px;
+            height: 150px;
+            border-radius: 15px;
+            border: 5px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            object-fit: cover;
+        }
+
+        /* Interactive Button */
+        .magic-btn {
+            background: var(--primary-pink);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+        .magic-btn:hover { transform: scale(1.1); }
+
+        /* Hidden Surprise */
+        #surprise {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            z-index: 10;
+            box-shadow: 0 0 50px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <audio id="bgMusic" loop>
+        <source src="b.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        <h1>✨ Happy Birthday Bachha ✨</h1>
+        
+        <div class="cake-container">
+            <div class="candle"><div class="flame"></div></div>
+        </div>
+
+        <p style="font-style: italic; color: #e70000;">"Live your life like a queen,<br> spread your wings and fly. But remember one thing: you are loved beyond measure. "</p>
+
+        <div class="media-box">
+            <img src="c.png" alt="Birthday Image">
+            <video muted autoplay loop>
+                <source src="f.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <button class="magic-btn" onclick="revealSurprise()">Click for Magic! 🪄</button>
+    </div>
+
+    <div id="surprise">
+        <h2>🎁 Surprise! 🎁</h2>
+        <p>হাসির সাথে চলতে থাকুক তোমার এই খেলা, <br>
+            দেখতে থাকো দুচোখ ভরে স্বনেরই মেলা,<br> 
+            গল্পঃ গুলো সত্যি হোক, স্বপ্ন হোক পূরণ।<br>
+            জন্মদিনে আরো শুরুকর স্বপ্নের এক উড়ান।</p>
+        <button onclick="document.getElementById('surprise').style.display='none'">Take off</button>
+    </div>
+
+    <script>
+        // 1. Sprinkles/Confetti Effect
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff'];
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 5 + 2;
+                this.speedY = Math.random() * 3 + 1;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update() {
+                this.y += this.speedY;
+                if (this.y > canvas.height) this.y = -10;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            for (let i = 0; i < 100; i++) particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+
+        // 2. Audio & Interaction logic
+        function revealSurprise() {
+            document.getElementById('surprise').style.display = 'block';
+            const audio = document.getElementById('bgMusic');
+            audio.play().catch(e => console.log("Autoplay blocked. Music starts after click."));
+            
+            // Generate extra explosion of confetti
+            for (let i = 0; i < 20; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        // Handle resizing
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
